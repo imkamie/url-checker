@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 
-import { createJob, getJob, getJobs } from './jobs/jobs.service.js';
+import { cancelJob, createJob, getJob, getJobs } from './jobs/jobs.service.js';
 
 const app = express();
 
@@ -34,6 +34,17 @@ app.get('/api/jobs/:id', (req, res) => {
     }
 
     res.json(job);
+});
+
+app.delete('/api/jobs/:id', (req, res) => {
+    const job = cancelJob(req.params.id);
+
+    if (!job) {
+        res.status(404).json({ message: 'Job not found' });
+        return;
+    }
+
+    res.json({ message: 'Job cancelled' });
 });
 
 app.get('/api/health', (_req, res) => {
