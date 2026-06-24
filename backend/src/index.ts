@@ -70,9 +70,11 @@ app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
 });
 
-app.listen(3000, () => {
-    console.log('Backend is running on http://localhost:3000');
-});
+const PORT = Number(process.env.PORT) || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Backend is running on http://localhost:${PORT}`);
+});;
 
 function isValidUrl(value: string) {
     try {
