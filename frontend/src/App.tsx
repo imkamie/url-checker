@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { JobForm } from './components/JobForm';
 import { useJobsStore } from './store/jobsStore';
 
 function App() {
@@ -13,6 +14,9 @@ function App() {
     <main>
       <h1>URL Checker</h1>
 
+      <JobForm />
+
+      <h2>Jobs</h2>
       <pre>{JSON.stringify(jobs, null, 2)}</pre>
     </main>
   );
