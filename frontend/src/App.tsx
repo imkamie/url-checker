@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { JobForm } from './components/JobForm';
+import { JobsList } from './components/JobsList';
 import { useJobsStore } from './store/jobsStore';
 
 function App() {
-  const jobs = useJobsStore((state) => state.jobs);
   const fetchJobs = useJobsStore((state) => state.fetchJobs);
 
   useEffect(() => {
@@ -16,8 +16,7 @@ function App() {
 
       <JobForm />
 
-      <h2>Jobs</h2>
-      <pre>{JSON.stringify(jobs, null, 2)}</pre>
+      <JobsList />
     </main>
   );
 }
