@@ -11,12 +11,31 @@ app.use(express.json());
 app.post('/api/jobs', (req, res) => {
     const urls = req.body.urls;
 
-    if (!Array.isArray(urls) || urls.length === 0) {
-        res.status(400).json({ message: 'urls should be a non-empty array' });
+    if (!Array.isArray(urls)) {
+        res.status(400).json({ message: 'urls should be an array' });
         return;
     }
 
-    const job = createJob(urls);
+    const normalizedUrls = urls
+        .map((url) => String(url).trim())
+        .filter(Boolean);
+
+    if (normalizedUrls.length === 0) {
+        res.status(400).json({ message: 'urls should not be empty' });
+        return;
+    }
+
+    const invalidUrls = normalizedUrls.filter((url) => !isValidUrl(url));
+
+    if (invalidUrls.length > 0) {
+        res.status(400).json({
+            message: 'Invalid URLs',
+            invalidUrls,
+        });
+        return;
+    }
+
+    const job = createJob(normalizedUrls);
 
     res.status(201).json({ jobId: job.id });
 });
@@ -54,3 +73,13 @@ app.get('/api/health', (_req, res) => {
 app.listen(3000, () => {
     console.log('Backend is running on http://localhost:3000');
 });
+
+function isValidUrl(value: string) {
+    try {
+        const url = new URL(value);
+
+        return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}

@@ -36,7 +36,13 @@ export function getJobs() {
 }
 
 export function getJob(id: string) {
-    return jobs.get(id);
+    const job = jobs.get(id);
+
+    if (!job) {
+        return null;
+    }
+
+    return serializeJob(job);
 }
 
 export function cancelJob(id: string) {
@@ -156,4 +162,13 @@ function getErrorMessage(error: unknown) {
     }
 
     return 'Unknown error';
+}
+
+function serializeJob(job: Job) {
+    return {
+        id: job.id,
+        createdAt: job.createdAt,
+        status: job.status,
+        urls: job.urls,
+    };
 }
