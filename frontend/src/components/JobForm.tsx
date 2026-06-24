@@ -25,23 +25,24 @@ export function JobForm() {
     };
 
     return (
-        <section>
+        <section className="section">
             <h2>Create job</h2>
 
             <form onSubmit={handleSubmit}>
                 <textarea
+                    className="textarea"
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
                     placeholder="https://example.com&#10;https://github.com"
                     rows={6}
                 />
 
-                <br />
-
-                <button type="submit">Start checking</button>
+                <button className="primary-button" type="submit">
+                    Start checking
+                </button>
             </form>
 
-            {error && <p>{error}</p>}
+            {error && <p className="error">{error}</p>}
         </section>
     );
 }

@@ -96,6 +96,8 @@ export const useJobsStore = create<JobsState>((set, get) => ({
             activeJobId: id,
             activeJob: null,
         });
+
+        void get().fetchJob(id);
     },
 }));
 

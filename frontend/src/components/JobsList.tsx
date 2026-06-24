@@ -15,19 +15,26 @@ export function JobsList() {
     }
 
     return (
-        <section>
+        <section className="section">
             <h2>Jobs</h2>
 
-            <ul>
+            <ul className="job-list">
                 {jobs.map((job) => (
                     <li key={job.id}>
                         <button
+                            className={
+                                job.id === activeJobId
+                                    ? 'job-button job-button--active'
+                                    : 'job-button'
+                            }
                             type="button"
                             onClick={() => setActiveJobId(job.id)}
                             disabled={job.id === activeJobId}
                         >
-                            {job.id.slice(0, 8)} — {job.status} — {job.success}/
-                            {job.total} success, {job.error} errors
+                            <strong>{job.id.slice(0, 8)}</strong>
+                            <br />
+                            {job.status} · {job.success}/{job.total} success · {job.error}{' '}
+                            errors
                         </button>
                     </li>
                 ))}
