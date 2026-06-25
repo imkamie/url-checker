@@ -57,8 +57,9 @@ export function cancelJob(id: string) {
     job.abortController.abort();
 
     for (const item of job.urls) {
-        if (item.status === 'pending') {
+        if (item.status === 'pending' || item.status === 'in_progress') {
             item.status = 'cancelled';
+            item.finishedAt = new Date().toISOString();
         }
     }
 
