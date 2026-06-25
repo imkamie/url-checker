@@ -3,8 +3,7 @@ import { JobDetails } from './components/JobDetails';
 import { JobForm } from './components/JobForm';
 import { JobsList } from './components/JobsList';
 import { useJobsStore } from './store/jobsStore';
-
-const FINAL_STATUSES = ['completed', 'cancelled', 'failed'];
+import { FINAL_JOB_STATUSES } from './types/jobs';
 
 function App() {
   const activeJobId = useJobsStore((state) => state.activeJobId);
@@ -21,25 +20,34 @@ function App() {
       return;
     }
 
-    const controller = new AbortController();
+    let currentController: AbortController | null = null;
 
-    void fetchJob(activeJobId, controller.signal);
+    const loadJob = (silent = true) => {
+      currentController?.abort();
 
-    if (activeJobStatus && FINAL_STATUSES.includes(activeJobStatus)) {
-      void fetchJobs();
+      const controller = new AbortController();
+      currentController = controller;
+
+      void fetchJob(activeJobId, controller.signal, { silent });
+    };
+
+    loadJob(false);
+
+    if (activeJobStatus && FINAL_JOB_STATUSES.includes(activeJobStatus)) {
+      void fetchJobs({ silent: true });
 
       return () => {
-        controller.abort();
+        currentController?.abort();
       };
     }
 
     const intervalId = window.setInterval(() => {
-      void fetchJob(activeJobId, controller.signal);
-      void fetchJobs();
+      loadJob(true);
+      void fetchJobs({ silent: true });
     }, 1500);
 
     return () => {
-      controller.abort();
+      currentController?.abort();
       window.clearInterval(intervalId);
     };
   }, [activeJobId, activeJobStatus, fetchJob, fetchJobs]);

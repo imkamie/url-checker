@@ -84,6 +84,48 @@ button:disabled {
   border-radius: 8px;
 }
 
+.progress {
+  width: 100%;
+  height: 10px;
+  margin: 8px 0 16px;
+  overflow: hidden;
+  background: #e5e7eb;
+  border-radius: 999px;
+}
+
+.progress__fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.status {
+  font-weight: 600;
+}
+
+.status--pending {
+  color: #92400e;
+}
+
+.status--in_progress {
+  color: #1d4ed8;
+}
+
+.status--success,
+.status--completed {
+  color: #166534;
+}
+
+.status--error,
+.status--failed {
+  color: #991b1b;
+}
+
+.status--cancelled {
+  color: #6b7280;
+}
+
 .primary-button,
 .secondary-button,
 .job-button {

@@ -11,31 +11,19 @@ export async function createJob(urls: string[]) {
         body: JSON.stringify({ urls }),
     });
 
-    if (!response.ok) {
-        throw new Error('Failed to create job');
-    }
-
-    return response.json() as Promise<{ jobId: string }>;
+    return handleResponse<{ jobId: string }>(response);
 }
 
 export async function fetchJobs() {
     const response = await fetch(`${API_URL}/jobs`);
 
-    if (!response.ok) {
-        throw new Error('Failed to fetch jobs');
-    }
-
-    return response.json() as Promise<JobSummary[]>;
+    return handleResponse<JobSummary[]>(response);
 }
 
 export async function fetchJob(id: string, signal?: AbortSignal) {
     const response = await fetch(`${API_URL}/jobs/${id}`, { signal });
 
-    if (!response.ok) {
-        throw new Error('Failed to fetch job');
-    }
-
-    return response.json() as Promise<JobDetails>;
+    return handleResponse<JobDetails>(response);
 }
 
 export async function cancelJob(id: string) {
@@ -43,7 +31,30 @@ export async function cancelJob(id: string) {
         method: 'DELETE',
     });
 
+    await handleResponse<{ message: string }>(response);
+}
+
+async function handleResponse<T>(response: Response): Promise<T> {
     if (!response.ok) {
-        throw new Error('Failed to cancel job');
+        const errorText = await response.text();
+
+        try {
+            const errorJson = JSON.parse(errorText) as {
+                message?: string;
+                invalidUrls?: string[];
+            };
+
+            if (errorJson.invalidUrls && errorJson.invalidUrls.length > 0) {
+                throw new Error(
+                    `${errorJson.message ?? 'Invalid request'}: ${errorJson.invalidUrls.join(', ')}`,
+                );
+            }
+
+            throw new Error(errorJson.message ?? 'Request failed');
+        } catch {
+            throw new Error(errorText || 'Request failed');
+        }
     }
+
+    return response.json() as Promise<T>;
 }

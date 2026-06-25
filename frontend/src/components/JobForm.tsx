@@ -3,6 +3,7 @@ import { useJobsStore } from '../store/jobsStore';
 
 export function JobForm() {
     const [value, setValue] = useState('');
+    const [localError, setLocalError] = useState<string | null>(null);
 
     const createJob = useJobsStore((state) => state.createJob);
     const error = useJobsStore((state) => state.error);
@@ -16,8 +17,11 @@ export function JobForm() {
             .filter(Boolean);
 
         if (urls.length === 0) {
+            setLocalError('Please enter at least one URL');
             return;
         }
+
+        setLocalError(null);
 
         await createJob(urls);
 
@@ -32,7 +36,10 @@ export function JobForm() {
                 <textarea
                     className="textarea"
                     value={value}
-                    onChange={(event) => setValue(event.target.value)}
+                    onChange={(event) => {
+                        setValue(event.target.value);
+                        setLocalError(null);
+                    }}
                     placeholder="https://example.com&#10;https://github.com"
                     rows={6}
                 />
@@ -42,6 +49,7 @@ export function JobForm() {
                 </button>
             </form>
 
+            {localError && <p className="error">{localError}</p>}
             {error && <p className="error">{error}</p>}
         </section>
     );

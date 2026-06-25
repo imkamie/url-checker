@@ -2,8 +2,7 @@ export type JobStatus =
     | 'pending'
     | 'in_progress'
     | 'completed'
-    | 'cancelled'
-    | 'failed';
+    | 'cancelled';
 
 export type UrlStatus =
     | 'pending'
@@ -37,3 +36,8 @@ export interface JobDetails {
     status: JobStatus;
     urls: UrlCheck[];
 }
+
+export const FINAL_JOB_STATUSES: JobStatus[] = [
+  'completed',
+  'cancelled',
+];

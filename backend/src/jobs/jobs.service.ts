@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { Job, UrlCheck } from './types.js';
+import { getErrorMessage, randomDelay } from './utils.js';
 
 const jobs = new Map<string, Job>();
 
@@ -140,28 +141,17 @@ async function checkUrl(jobId: string, item: UrlCheck) {
     } catch (error) {
         const currentJob = jobs.get(jobId);
 
-        item.status = currentJob?.status === 'cancelled' ? 'cancelled' : 'error';
+        if (currentJob?.status === 'cancelled') {
+            item.status = 'cancelled';
+            return;
+        }
+
+        item.status = 'error';
         item.error = getErrorMessage(error);
     } finally {
         item.finishedAt = new Date().toISOString();
         item.durationMs = Date.now() - startedAtMs;
     }
-}
-
-function randomDelay() {
-    const delayMs = Math.floor(Math.random() * 10_000);
-
-    return new Promise((resolve) => {
-        setTimeout(resolve, delayMs);
-    });
-}
-
-function getErrorMessage(error: unknown) {
-    if (error instanceof Error) {
-        return error.message;
-    }
-
-    return 'Unknown error';
 }
 
 function serializeJob(job: Job) {

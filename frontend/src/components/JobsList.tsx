@@ -6,7 +6,7 @@ export function JobsList() {
     const setActiveJobId = useJobsStore((state) => state.setActiveJobId);
     const isJobsLoading = useJobsStore((state) => state.isJobsLoading);
 
-    if (isJobsLoading) {
+    if (isJobsLoading && jobs.length === 0) {
         return <p>Loading jobs...</p>;
     }
 
@@ -33,8 +33,15 @@ export function JobsList() {
                         >
                             <strong>{job.id.slice(0, 8)}</strong>
                             <br />
-                            {job.status} · {job.success}/{job.total} success · {job.error}{' '}
-                            errors
+                            <span className="muted">
+                                {new Date(job.createdAt).toLocaleString()}
+                            </span>
+                            <br />
+                            <span className={`status status--${job.status}`}>
+                                {job.status}
+                            </span>
+                            {' · '}
+                            {job.success}/{job.total} success · {job.error} errors
                         </button>
                     </li>
                 ))}

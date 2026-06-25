@@ -1,6 +1,6 @@
+import { FINAL_JOB_STATUSES } from '../types/jobs';
 import { useJobsStore } from '../store/jobsStore';
 
-const FINAL_STATUSES = ['completed', 'cancelled', 'failed'];
 
 export function JobDetails() {
     const activeJob = useJobsStore((state) => state.activeJob);
@@ -27,7 +27,12 @@ export function JobDetails() {
             item.status === 'cancelled',
     ).length;
 
-    const isFinal = FINAL_STATUSES.includes(activeJob.status);
+    const progressPercent =
+        activeJob.urls.length === 0
+            ? 0
+            : Math.round((processed / activeJob.urls.length) * 100);
+
+    const isFinal = FINAL_JOB_STATUSES.includes(activeJob.status);
 
     return (
         <section className="section">
@@ -38,12 +43,23 @@ export function JobDetails() {
             </p>
 
             <p>
-                <strong>Status:</strong> {activeJob.status}
+                <strong>Status:</strong>{' '}
+                <span className={`status status--${activeJob.status}`}>
+                    {activeJob.status}
+                </span>
             </p>
+
 
             <p>
                 <strong>Progress:</strong> {processed} / {activeJob.urls.length}
             </p>
+
+            <div className="progress">
+                <div
+                    className="progress__fill"
+                    style={{ width: `${progressPercent}%` }}
+                />
+            </div>
 
             {!isFinal && (
                 <button
@@ -56,15 +72,20 @@ export function JobDetails() {
             )}
 
             <ul className="url-list">
-                {activeJob.urls.map((item) => (
-                    <li className="card" key={item.url}>
+                {activeJob.urls.map((item, index) => (
+                    <li className="card" key={`${item.url}-${index}`}>
                         <p>
                             <strong>{item.url}</strong>
                         </p>
 
-                        <p>Status: {item.status}</p>
+                        <p>
+                            Status:{' '}
+                            <span className={`status status--${item.status}`}>
+                                {item.status}
+                            </span>
+                        </p>
 
-                        {item.httpStatus && <p>HTTP status: {item.httpStatus}</p>}
+                        {item.httpStatus !== undefined && <p>HTTP status: {item.httpStatus}</p>}
 
                         {item.error && <p className="error">Error: {item.error}</p>}
 

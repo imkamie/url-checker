@@ -2,9 +2,9 @@ export type JobStatus =
     | 'pending'
     | 'in_progress'
     | 'completed'
-    | 'cancelled'
-    | 'failed';
+    | 'cancelled';
 
+// Status of URL processing.
 export type UrlStatus =
     | 'pending'
     | 'in_progress'
@@ -22,6 +22,7 @@ export interface UrlCheck {
     durationMs?: number;
 }
 
+// Internal representation of a job stored in memory.
 export interface Job {
     id: string;
     createdAt: string;

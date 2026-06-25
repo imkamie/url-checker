@@ -2,6 +2,10 @@ import { create } from 'zustand';
 import type { JobDetails, JobSummary } from '../types/jobs';
 import * as jobsApi from '../api/jobsApi';
 
+interface FetchOptions {
+    silent?: boolean;
+}
+
 interface JobsState {
     jobs: JobSummary[];
     activeJobId: string | null;
@@ -11,8 +15,12 @@ interface JobsState {
     isJobLoading: boolean;
     error: string | null;
 
-    fetchJobs: () => Promise<void>;
-    fetchJob: (id: string, signal?: AbortSignal) => Promise<void>;
+    fetchJobs: (options?: FetchOptions) => Promise<void>;
+    fetchJob: (
+        id: string,
+        signal?: AbortSignal,
+        options?: FetchOptions,
+    ) => Promise<void>;
     createJob: (urls: string[]) => Promise<void>;
     cancelJob: (id: string) => Promise<void>;
     setActiveJobId: (id: string) => void;
@@ -27,8 +35,10 @@ export const useJobsStore = create<JobsState>((set, get) => ({
     isJobLoading: false,
     error: null,
 
-    fetchJobs: async () => {
-        set({ isJobsLoading: true, error: null });
+    fetchJobs: async (options) => {
+        if (!options?.silent) {
+            set({ isJobsLoading: true, error: null });
+        }
 
         try {
             const jobs = await jobsApi.fetchJobs();
@@ -36,12 +46,16 @@ export const useJobsStore = create<JobsState>((set, get) => ({
         } catch (error) {
             set({ error: getErrorMessage(error) });
         } finally {
-            set({ isJobsLoading: false });
+            if (!options?.silent) {
+                set({ isJobsLoading: false });
+            }
         }
     },
 
-    fetchJob: async (id, signal) => {
-        set({ isJobLoading: true, error: null });
+    fetchJob: async (id, signal, options) => {
+        if (!options?.silent) {
+            set({ isJobLoading: true, error: null });
+        }
 
         try {
             const job = await jobsApi.fetchJob(id, signal);
@@ -58,7 +72,9 @@ export const useJobsStore = create<JobsState>((set, get) => ({
 
             set({ error: getErrorMessage(error) });
         } finally {
-            set({ isJobLoading: false });
+            if (!options?.silent) {
+                set({ isJobLoading: false });
+            }
         }
     },
 
@@ -73,7 +89,10 @@ export const useJobsStore = create<JobsState>((set, get) => ({
                 activeJob: null,
             });
 
-            await get().fetchJobs();
+            await Promise.all([
+                get().fetchJobs({ silent: true }),
+                get().fetchJob(jobId, undefined, { silent: false }),
+            ]);
         } catch (error) {
             set({ error: getErrorMessage(error) });
         }
@@ -84,8 +103,11 @@ export const useJobsStore = create<JobsState>((set, get) => ({
 
         try {
             await jobsApi.cancelJob(id);
-            await get().fetchJob(id);
-            await get().fetchJobs();
+
+            await Promise.all([
+                get().fetchJobs({ silent: true }),
+                get().fetchJob(id, undefined, { silent: true }),
+            ]);
         } catch (error) {
             set({ error: getErrorMessage(error) });
         }
@@ -101,7 +123,7 @@ export const useJobsStore = create<JobsState>((set, get) => ({
     },
 }));
 
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown): string {
     if (error instanceof Error) {
         return error.message;
     }
