@@ -38,6 +38,6 @@ export interface JobDetails {
 }
 
 export const FINAL_JOB_STATUSES: JobStatus[] = [
-  'completed',
-  'cancelled',
+    'completed',
+    'cancelled',
 ];
